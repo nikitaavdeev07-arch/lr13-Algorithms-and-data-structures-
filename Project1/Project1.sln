@@ -3,7 +3,7 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 16
 VisualStudioVersion = 16.0.36422.26
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Project1", "Project1\Project1.vcxproj", "{8DD1F811-76F3-4CC7-A5E7-1223E6E01123}"
+Project("{8BC9CEB8-8B4A-11D0-8D11-00A0C91BC942}") = "Project1", "Project1\Project1.vcxproj", "{F984D8CD-9786-4F66-8607-86C2D12E2E70}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
@@ -13,19 +13,19 @@ Global
 		Release|x86 = Release|x86
 	EndGlobalSection
 	GlobalSection(ProjectConfigurationPlatforms) = postSolution
-		{8DD1F811-76F3-4CC7-A5E7-1223E6E01123}.Debug|x64.ActiveCfg = Debug|x64
-		{8DD1F811-76F3-4CC7-A5E7-1223E6E01123}.Debug|x64.Build.0 = Debug|x64
-		{8DD1F811-76F3-4CC7-A5E7-1223E6E01123}.Debug|x86.ActiveCfg = Debug|Win32
-		{8DD1F811-76F3-4CC7-A5E7-1223E6E01123}.Debug|x86.Build.0 = Debug|Win32
-		{8DD1F811-76F3-4CC7-A5E7-1223E6E01123}.Release|x64.ActiveCfg = Release|x64
-		{8DD1F811-76F3-4CC7-A5E7-1223E6E01123}.Release|x64.Build.0 = Release|x64
-		{8DD1F811-76F3-4CC7-A5E7-1223E6E01123}.Release|x86.ActiveCfg = Release|Win32
-		{8DD1F811-76F3-4CC7-A5E7-1223E6E01123}.Release|x86.Build.0 = Release|Win32
+		{F984D8CD-9786-4F66-8607-86C2D12E2E70}.Debug|x64.ActiveCfg = Debug|x64
+		{F984D8CD-9786-4F66-8607-86C2D12E2E70}.Debug|x64.Build.0 = Debug|x64
+		{F984D8CD-9786-4F66-8607-86C2D12E2E70}.Debug|x86.ActiveCfg = Debug|Win32
+		{F984D8CD-9786-4F66-8607-86C2D12E2E70}.Debug|x86.Build.0 = Debug|Win32
+		{F984D8CD-9786-4F66-8607-86C2D12E2E70}.Release|x64.ActiveCfg = Release|x64
+		{F984D8CD-9786-4F66-8607-86C2D12E2E70}.Release|x64.Build.0 = Release|x64
+		{F984D8CD-9786-4F66-8607-86C2D12E2E70}.Release|x86.ActiveCfg = Release|Win32
+		{F984D8CD-9786-4F66-8607-86C2D12E2E70}.Release|x86.Build.0 = Release|Win32
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
-		SolutionGuid = {4F07EC30-CC00-4BB8-9256-A7D67AE08795}
+		SolutionGuid = {E4013987-3E70-4931-9076-8418FCFF8612}
 	EndGlobalSection
 EndGlobal
