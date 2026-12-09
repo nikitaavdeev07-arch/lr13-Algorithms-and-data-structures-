@@ -3,217 +3,101 @@
 
 #include <iostream>
 #include <vector>
-#include <string>
-#include <algorithm>
-#include <chrono>
+#include <climits>
 using namespace std;
-using namespace chrono;
 
-// ============================================================
-// ЧАСТЬ 1. Задача о рюкзаке (0/1), 2D таблица
-// ============================================================
-int knapsack(int W, const vector<int>& weights, const vector<int>& values) {
 
-    // Подготовка размеров и таблицы ДП.
-    int n = weights.size();
-    vector<vector<int>> dp(n + 1, vector<int>(W + 1, 0));
+// КЛАСС PrimMST — реализация алгоритма Прима без оптимизации (O(V²)) для неориентированного взвешенного графа, заданного матрицей смежности.
+class PrimMST {
+private:
+    int V;                          // количество вершин
+    vector<vector<int>> graph;      // матрица смежности
 
-    // Заполнение таблицы снизу вверх.
-    for (int i = 1; i <= n; i++) {
-        for (int w = 1; w <= W; w++) {
-            if (weights[i - 1] > w) {
-                // Предмет не помещается — результат без него.
-                dp[i][w] = dp[i - 1][w];
-            }
-            else {
-                // Выбор: не брать предмет или взять его.
-                dp[i][w] = max(dp[i - 1][w],
-                    dp[i - 1][w - weights[i - 1]] + values[i - 1]);
-            }
-        }
+public:
+    // Конструктор
+    PrimMST(int vertices) : V(vertices) {
+        graph.assign(V, vector<int>(V, 0));
     }
 
-    // Ответ — правый нижний угол таблицы.
-    return dp[n][W];
-}
 
-// ============================================================
-// ЧАСТЬ 2. LCS с восстановлением строки
-// ============================================================
-struct LCSResult {
-    int length;         // длина LCS
-    string subsequence; // сама подпоследовательность
+    // Добавление ребра в неориентированный граф:
+    void addEdge(int u, int v, int weight) {
+        graph[u][v] = weight;
+        graph[v][u] = weight; 
+    }
+
+    // Основной метод: строит MST алгоритмом Прима.
+    int primMST(int start = 0) {
+        // minEdge[v] — минимальный вес ребра, соединяющего v с уже построенным деревом
+        vector<int> minEdge(V, INT_MAX);
+        // inMST[v] — флаг: включена ли вершина v в остовное дерево
+        vector<bool> inMST(V, false);
+        // parent[v] — родитель вершины v в MST (для восстановления рёбер)
+        vector<int> parent(V, -1);
+        int totalWeight = 0; // суммарный вес MST
+
+        // Стартовая вершина имеет "нулевое" ребро до дерева
+        minEdge[start] = 0;
+
+        // Главный цикл по всем V вершинам.
+        for (int i = 0; i < V; i++) {
+            // Поиск вершины u с минимальным minEdge[u] среди тех, что ещё НЕ включены в MST.
+            int u = -1;
+            for (int j = 0; j < V; j++) {
+                if (!inMST[j] && (u == -1 || minEdge[j] < minEdge[u])) {
+                    u = j;
+                }
+            }
+
+            // Проверка связности.
+            if (minEdge[u] == INT_MAX) {
+                cout << "Граф не связный!" << endl;
+                return -1;
+            }
+
+            // Включаем вершину u в MST и добавляем вес соответствующего ребра к общей сумме.
+            inMST[u] = true;
+            totalWeight += minEdge[u];
+
+            // Обновление оценок для соседей вершины u.
+            for (int v = 0; v < V; v++) {
+                if (graph[u][v] != 0 && !inMST[v] && graph[u][v] < minEdge[v]) {
+                    minEdge[v] = graph[u][v];
+                    parent[v] = u;
+                }
+            }
+        }
+
+        // Вывод рёбер MST.
+        cout << "Рёбра минимального остовного дерева:" << endl;
+        for (int i = 0; i < V; i++) {
+            if (parent[i] != -1) {
+                cout << "  " << parent[i] << " - " << i
+                    << " (вес: " << graph[i][parent[i]] << ")" << endl;
+            }
+        }
+
+        return totalWeight;
+    }
 };
-
-LCSResult lcs(const string& X, const string& Y) {
-
-    // Подготовка размеров и таблицы ДП.
-    int m = X.length();
-    int n = Y.length();
-    vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));
-
-    // Заполнение таблицы длин LCS.
-    for (int i = 1; i <= m; i++) {
-        for (int j = 1; j <= n; j++) {
-            if (X[i - 1] == Y[j - 1]) {
-                dp[i][j] = dp[i - 1][j - 1] + 1;
-            }
-            else {
-                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);
-            }
-        }
-    }
-
-    // Восстановление подпоследовательности.
-    string lcsStr = "";
-    int i = m, j = n;
-    while (i > 0 && j > 0) {
-        if (X[i - 1] == Y[j - 1]) {
-            lcsStr = X[i - 1] + lcsStr;
-            i--; j--;
-        }
-        else if (dp[i - 1][j] > dp[i][j - 1]) {
-            i--;
-        }
-        else {
-            j--;
-        }
-    }
-
-    // Возврат результата: длина и строка.
-    return { dp[m][n], lcsStr };
-}
-
-// ============================================================
-// ЧАСТЬ 3. Сравнение подходов LCS
-// ============================================================
-
-//  Рекурсивный LCS (без мемоизации) 
-int lcsRecursive(const string& X, const string& Y, int i, int j) {
-
-    // База рекурсии 
-    if (i == 0 || j == 0) return 0;
-
-    // Рекурсивный переход
-    if (X[i - 1] == Y[j - 1])
-        return 1 + lcsRecursive(X, Y, i - 1, j - 1);
-    return max(lcsRecursive(X, Y, i - 1, j),
-        lcsRecursive(X, Y, i, j - 1));
-}
-
-//  LCS с мемоизацией 
-int lcsMemo(const string& X, const string& Y, int i, int j,
-    vector<vector<int>>& memo) {
-
-    // База рекурсии.
-    if (i == 0 || j == 0) return 0;
-
-    // Проверка кэша
-    if (memo[i][j] != -1) return memo[i][j];
-
-    // Вычисление и сохранение результата в memo.
-    if (X[i - 1] == Y[j - 1])
-        memo[i][j] = 1 + lcsMemo(X, Y, i - 1, j - 1, memo);
-    else
-        memo[i][j] = max(lcsMemo(X, Y, i - 1, j, memo),
-            lcsMemo(X, Y, i, j - 1, memo));
-
-    // Возврат значения из кэша.
-    return memo[i][j];
-}
-
-// Табличный LCS 
-int lcsTable(const string& X, const string& Y) {
-
-    // Подготовка таблицы.
-    int m = X.length(), n = Y.length();
-    vector<vector<int>> dp(m + 1, vector<int>(n + 1, 0));
-
-    // Заполнение таблицы снизу вверх.
-    for (int i = 1; i <= m; i++) {
-        for (int j = 1; j <= n; j++) {
-            if (X[i - 1] == Y[j - 1])
-                dp[i][j] = dp[i - 1][j - 1] + 1;
-            else
-                dp[i][j] = max(dp[i - 1][j], dp[i][j - 1]);
-        }
-    }
-
-    // Ответ
-    return dp[m][n];
-}
-
 
 int main() {
     setlocale(LC_ALL, "RU_ru");
-    // ---------- ЧАСТЬ 1: рюкзак ----------
-    cout << "==================================================" << endl;
-    cout << "ЧАСТЬ 1. Задача о рюкзаке (0/1), 2D таблица" << endl;
-    cout << "==================================================" << endl;
+    // Создание графа на 6 вершин:
+    PrimMST g(6);
 
-    // Входные данные: веса, стоимости, вместимость.
-    vector<int> weights = { 2, 3, 4, 5 };
-    vector<int> values = { 3, 4, 5, 8 };
-    int W = 9;
+    // БЛОК ЗАПОЛНЕНИЯ
+    g.addEdge(0, 1, 4); // A-B: 4
+    g.addEdge(0, 2, 3); // A-C: 3
+    g.addEdge(1, 2, 2); // B-C: 2
+    g.addEdge(1, 3, 2); // B-D: 2
+    g.addEdge(2, 4, 3); // C-E: 3
+    g.addEdge(3, 4, 5); // D-E: 5
+    g.addEdge(4, 5, 5); // E-F: 5
 
-    // Вызов алгоритма и вывод результата.
-    int maxValue = knapsack(W, weights, values);
-    cout << "Вместимость рюкзака W = " << W << endl;
-    cout << "Максимальная стоимость: " << maxValue << endl << endl;
-
-    // ---------- ЧАСТЬ 2: LCS с восстановлением ----------
-    cout << "==================================================" << endl;
-    cout << "ЧАСТЬ 2. LCS с восстановлением строки" << endl;
-    cout << "==================================================" << endl;
-
-    // Входные строки.
-    string X = "ABCBDAB";
-    string Y = "BDCABA";
-
-    // Вызов алгоритма и вывод длины и строки LCS.
-    auto result = lcs(X, Y);
-    cout << "Строка X: " << X << endl;
-    cout << "Строка Y: " << Y << endl;
-    cout << "Длина LCS: " << result.length << endl;
-    cout << "LCS: " << result.subsequence << endl << endl;
-
-    // ---------- ЧАСТЬ 3: сравнение подходов ----------
-    cout << "==================================================" << endl;
-    cout << "ЧАСТЬ 3. Сравнение подходов LCS" << endl;
-    cout << "==================================================" << endl;
-    cout << "X: " << X << " (длина " << X.length() << ")" << endl;
-    cout << "Y: " << Y << " (длина " << Y.length() << ")" << endl << endl;
-
-    // Замер времени рекурсивного подхода.
-    auto start = high_resolution_clock::now();
-    int lenRec = lcsRecursive(X, Y, X.length(), Y.length());
-    auto end = high_resolution_clock::now();
-    auto timeRec = duration_cast<microseconds>(end - start).count();
-    cout << "Рекурсивный:   длина = " << lenRec
-        << ", время = " << timeRec << " мкс" << endl;
-
-    // Замер времени подхода с мемоизацией.
-    vector<vector<int>> memo(X.length() + 1,
-        vector<int>(Y.length() + 1, -1));
-    start = high_resolution_clock::now();
-    int lenMemo = lcsMemo(X, Y, X.length(), Y.length(), memo);
-    end = high_resolution_clock::now();
-    auto timeMemo = duration_cast<microseconds>(end - start).count();
-    cout << "С мемоизацией: длина = " << lenMemo
-        << ", время = " << timeMemo << " мкс" << endl;
-
-    // Замер времени табличного подхода.
-    start = high_resolution_clock::now();
-    int lenTable = lcsTable(X, Y);
-    end = high_resolution_clock::now();
-    auto timeTable = duration_cast<microseconds>(end - start).count();
-    cout << "Табличный:     длина = " << lenTable
-        << ", время = " << timeTable << " мкс" << endl;
-
-    // Проверка совпадения результатов.
-    cout << endl;
-    cout << "Все три подхода дают одинаковую длину LCS = "
-        << lenTable << " " << endl;
+    // Запускаем Прима из вершины 0 (A) и выводим результат
+    int total = g.primMST(0);
+    cout << "Минимальная стоимость: " << total << endl;
 
     return 0;
 }
